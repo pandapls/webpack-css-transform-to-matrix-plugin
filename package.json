@@ -1,0 +1,75 @@
+{
+	"name": "webpack-css-transform-to-matrix-plugin",
+	"version": "2.0.0",
+	"description": "A Webpack plugin that converts CSS transform properties to 3D matrix format",
+	"main": "dist/index.js",
+	"types": "dist/index.d.ts",
+	"files": [
+		"dist",
+		"README.md",
+		"LICENSE"
+	],
+	"scripts": {
+		"build": "webpack --mode=production",
+		"dev": "webpack --watch --mode=development",
+		"test": "jest",
+		"test:watch": "jest --watch",
+		"test:coverage": "jest --coverage",
+		"lint": "eslint src/**/*.ts",
+		"lint:fix": "eslint src/**/*.ts --fix",
+		"demo": "cd example && npm run build && open dist/index.html",
+		"clean": "rimraf dist coverage",
+		"prepublishOnly": "npm run clean && npm run build && npm test",
+		"release": "npm version patch && npm publish",
+		"release:minor": "npm version minor && npm publish",
+		"release:major": "npm version major && npm publish"
+	},
+	"keywords": [
+		"webpack",
+		"plugin",
+		"css",
+		"transform",
+		"matrix",
+		"matrix3d",
+		"performance",
+		"hardware-acceleration",
+		"3d"
+	],
+	"author": "Leon Panda",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/pandapls/webpack-css-transform-to-matrix-plugin.git"
+	},
+	"bugs": {
+		"url": "https://github.com/pandapls/webpack-css-transform-to-matrix-plugin/issues"
+	},
+	"homepage": "https://github.com/pandapls/webpack-css-transform-to-matrix-plugin#readme",
+	"peerDependencies": {
+		"webpack": "^5.0.0"
+	},
+	"devDependencies": {
+		"@types/jest": "^29.5.0",
+		"@types/node": "^20.0.0",
+		"@types/webpack": "^5.28.0",
+		"@typescript-eslint/eslint-plugin": "^6.0.0",
+		"@typescript-eslint/parser": "^6.0.0",
+		"eslint": "^8.0.0",
+		"jest": "^29.0.0",
+		"mini-css-extract-plugin": "^2.7.0",
+		"rimraf": "^5.0.0",
+		"ts-jest": "^29.0.0",
+		"ts-loader": "^9.0.0",
+		"ts-node": "^10.9.2",
+		"typescript": "^5.0.0",
+		"webpack": "^5.0.0",
+		"webpack-cli": "^5.0.0"
+	},
+	"dependencies": {
+		"css-tree": "^2.3.1"
+	},
+	"engines": {
+		"node": ">=14.0.0",
+		"npm": ">=6.0.0"
+	}
+}
