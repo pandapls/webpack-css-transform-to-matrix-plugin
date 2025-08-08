@@ -1,6 +1,6 @@
 {
 	"name": "@pandapls/webpack-css-transform-to-matrix-plugin",
-	"version": "0.0.0",
+	"version": "1.0.0",
 	"description": "A Webpack plugin that converts CSS transform properties to 3D matrix format",
 	"main": "dist/index.js",
 	"types": "dist/index.d.ts",
