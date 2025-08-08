@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>CSS Transform to Matrix3D Plugin Demo</title>
+		<link rel="stylesheet" href="styles.css" />
+		<style>
+			body {
+			    font-family: 'Arial', sans-serif;
+			    margin: 0;
+			    padding: 20px;
+			    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			    min-height: 100vh;
+			}
+
+			.container {
+			    max-width: 1200px;
+			    margin: 0 auto;
+			    background: white;
+			    border-radius: 15px;
+			    padding: 30px;
+			    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+			}
+
+			h1 {
+			    text-align: center;
+			    color: #333;
+			    margin-bottom: 40px;
+			    font-size: 2.5em;
+			}
+
+			.demo-grid {
+			    display: grid;
+			    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+			    gap: 40px; /* 增加间距防止遮挡 */
+			    margin-bottom: 50px; /* 增加底部间距 */
+			    padding: 20px 0; /* 添加上下内边距 */
+			}
+
+			.demo-item {
+			    background: #f8f9fa;
+			    border-radius: 10px;
+			    padding: 20px;
+			    text-align: center;
+			    transition: all 0.3s ease;
+			    /* 确保有足够的空间避免遮挡 */
+			    margin: 10px 0;
+			    position: relative;
+			    z-index: 1;
+			}
+
+			.demo-item:hover {
+			    transform: translateY(-8px) scale(1.02); /* 稍微减少移动距离并添加轻微缩放 */
+			    box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+			    z-index: 10; /* 提升层级避免被其他元素遮挡 */
+			    border: 2px solid #667eea; /* 添加边框突出显示 */
+			}
+
+			.demo-box {
+			    width: 100px;
+			    height: 100px;
+			    margin: 20px auto;
+			    background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+			    border-radius: 10px;
+			    transition: all 0.5s ease;
+			    display: flex;
+			    align-items: center;
+			    justify-content: center;
+			    color: white;
+			    font-weight: bold;
+			    font-size: 14px;
+			    cursor: pointer;
+			}
+
+			/* 悬停变换选择器修复 */
+			.hover-transform:hover .demo-box {
+			    transform: rotate(180deg) scale(1.1);
+			}
+
+			.code-block {
+			    background: #2d3748;
+			    color: #e2e8f0;
+			    padding: 15px;
+			    border-radius: 8px;
+			    font-family: 'Courier New', monospace;
+			    font-size: 12px;
+			    margin: 10px 0;
+			    overflow-x: auto;
+			    line-height: 1.4;
+			}
+
+			.original {
+			    color: #68d391;
+			    margin-bottom: 8px;
+			}
+
+			.converted {
+			    color: #fbb6ce;
+			}
+
+			h3 {
+			    color: #4a5568;
+			    margin-bottom: 15px;
+			    margin-top: 0;
+			    font-size: 1.2em;
+			    font-weight: 600;
+			}
+
+			.info-panel {
+			    background: #e6fffa;
+			    border-left: 4px solid #38b2ac;
+			    padding: 20px;
+			    margin: 20px 0;
+			    border-radius: 0 8px 8px 0;
+			}
+
+			.performance-tip {
+			    background: #fff5f5;
+			    border-left: 4px solid #f56565;
+			    padding: 15px;
+			    margin: 15px 0;
+			    border-radius: 0 8px 8px 0;
+			}
+
+			/* 添加响应式设计 */
+			@media (max-width: 768px) {
+			    .demo-grid {
+			        grid-template-columns: 1fr;
+			        gap: 30px;
+			    }
+
+			    .container {
+			        padding: 20px;
+			        margin: 10px;
+			    }
+
+			    h1 {
+			        font-size: 2em;
+			    }
+			}
+
+			/* 为更好的视觉效果添加一些动画 */
+			.demo-item {
+			    animation: fadeInUp 0.6s ease-out;
+			}
+
+			@keyframes fadeInUp {
+			    from {
+			        opacity: 0;
+			        transform: translateY(30px);
+			    }
+			    to {
+			        opacity: 1;
+			        transform: translateY(0);
+			    }
+			}
+
+			/* 为每个demo-item添加延迟动画 */
+			.demo-item:nth-child(1) { animation-delay: 0.1s; }
+			.demo-item:nth-child(2) { animation-delay: 0.2s; }
+			.demo-item:nth-child(3) { animation-delay: 0.3s; }
+			.demo-item:nth-child(4) { animation-delay: 0.4s; }
+			.demo-item:nth-child(5) { animation-delay: 0.5s; }
+			.demo-item:nth-child(6) { animation-delay: 0.6s; }
+
+			/* 点击效果增强 */
+			.demo-box:active {
+			    transform: scale(0.95);
+			}
+
+			/* 代码块滚动条美化 */
+			.code-block::-webkit-scrollbar {
+			    height: 6px;
+			}
+
+			.code-block::-webkit-scrollbar-track {
+			    background: #4a5568;
+			    border-radius: 3px;
+			}
+
+			.code-block::-webkit-scrollbar-thumb {
+			    background: #667eea;
+			    border-radius: 3px;
+			}
+
+			.code-block::-webkit-scrollbar-thumb:hover {
+			    background: #5a67d8;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="container">
+			<h1>🎯 CSS Transform to Matrix3D Plugin</h1>
+
+			<div class="info-panel">
+				<h3>✨ 插件功能</h3>
+				<p>
+					这个Webpack插件自动将CSS
+					transform属性转换为matrix3d格式，提升浏览器渲染性能和硬件加速效果。
+				</p>
+			</div>
+
+			<div class="demo-grid">
+				<div class="demo-item">
+					<h3>📍 平移变换 (Translate)</h3>
+					<div class="demo-box translate-example">TRANSLATE</div>
+					<div class="code-block">
+						<div class="original">原始: transform: translate(50px, 100px);</div>
+						<div class="converted">
+							转换: transform: matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 50,
+							100, 0, 1);
+						</div>
+					</div>
+				</div>
+
+				<div class="demo-item">
+					<h3>🔄 旋转变换 (Rotate)</h3>
+					<div class="demo-box rotate-example">ROTATE</div>
+					<div class="code-block">
+						<div class="original">原始: transform: rotate(45deg);</div>
+						<div class="converted">
+							转换: transform: matrix3d(0.707107, 0.707107, 0, 0, -0.707107,
+							0.707107, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
+						</div>
+					</div>
+				</div>
+
+				<div class="demo-item">
+					<h3>📏 缩放变换 (Scale)</h3>
+					<div class="demo-box scale-example">SCALE</div>
+					<div class="code-block">
+						<div class="original">原始: transform: scale(1.5, 2);</div>
+						<div class="converted">
+							转换: transform: matrix3d(1.5, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1, 0, 0,
+							0, 0, 1);
+						</div>
+					</div>
+				</div>
+
+				<div class="demo-item">
+					<h3>🔗 复合变换 (Complex)</h3>
+					<div class="demo-box complex-example">COMPLEX</div>
+					<div class="code-block">
+						<div class="original">
+							原始: transform: translate(20px, 30px) rotate(30deg) scale(1.2);
+						</div>
+						<div class="converted" id="complex-result">
+							转换: 正在计算复合矩阵...
+						</div>
+					</div>
+				</div>
+
+				<div class="demo-item">
+					<h3>📐 倾斜变换 (Skew)</h3>
+					<div class="demo-box skew-example">SKEW</div>
+					<div class="code-block">
+						<div class="original">
+							原始: transform: skewX(15deg) skewY(10deg);
+						</div>
+						<div class="converted" id="skew-result">
+							转换: 正在计算倾斜矩阵...
+						</div>
+					</div>
+				</div>
+
+				<div class="demo-item">
+					<h3>🎭 3D变换 (3D Transform)</h3>
+					<div class="demo-box translate3d-example">3D</div>
+					<div class="code-block">
+						<div class="original">
+							原始: transform: translate3d(10px, 20px, 30px);
+						</div>
+						<div class="converted">
+							转换: transform: matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 10,
+							20, 30, 1);
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="performance-tip">
+				<h3>🚀 性能优势</h3>
+				<ul>
+					<li>
+						<strong>硬件加速:</strong> matrix3d格式能够更好地触发GPU硬件加速
+					</li>
+					<li><strong>渲染优化:</strong> 减少浏览器重绘和重排次数</li>
+					<li><strong>兼容性:</strong> 统一的matrix3d格式确保跨浏览器一致性</li>
+					<li><strong>动画流畅:</strong> 特别适合复杂动画和过渡效果</li>
+				</ul>
+			</div>
+
+			<div class="demo-item hover-transform">
+				<h3>🎮 悬停效果测试 (Hover Transform)</h3>
+				<div class="demo-box">HOVER ME</div>
+				<div class="code-block">
+					<div class="original">
+						:hover { transform: rotate(180deg) scale(1.1); }
+					</div>
+					<div class="converted" id="hover-result">
+						转换为对应的matrix3d格式
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<script>
+			// Transform计算函数（内嵌实现）
+			function degToRad(degrees) {
+			    return degrees * Math.PI / 180;
+			}
+
+			function createIdentityMatrix() {
+			    return {
+			        m11: 1, m12: 0, m13: 0, m14: 0,
+			        m21: 0, m22: 1, m23: 0, m24: 0,
+			        m31: 0, m32: 0, m33: 1, m34: 0,
+			        m41: 0, m42: 0, m43: 0, m44: 1
+			    };
+			}
+
+			function multiplyMatrices(a, b) {
+			    return {
+			        m11: a.m11*b.m11 + a.m12*b.m21 + a.m13*b.m31 + a.m14*b.m41,
+			        m12: a.m11*b.m12 + a.m12*b.m22 + a.m13*b.m32 + a.m14*b.m42,
+			        m13: a.m11*b.m13 + a.m12*b.m23 + a.m13*b.m33 + a.m14*b.m43,
+			        m14: a.m11*b.m14 + a.m12*b.m24 + a.m13*b.m34 + a.m14*b.m44,
+
+			        m21: a.m21*b.m11 + a.m22*b.m21 + a.m23*b.m31 + a.m24*b.m41,
+			        m22: a.m21*b.m12 + a.m22*b.m22 + a.m23*b.m32 + a.m24*b.m42,
+			        m23: a.m21*b.m13 + a.m22*b.m23 + a.m23*b.m33 + a.m24*b.m43,
+			        m24: a.m21*b.m14 + a.m22*b.m24 + a.m23*b.m34 + a.m24*b.m44,
+
+			        m31: a.m31*b.m11 + a.m32*b.m21 + a.m33*b.m31 + a.m34*b.m41,
+			        m32: a.m31*b.m12 + a.m32*b.m22 + a.m33*b.m32 + a.m34*b.m42,
+			        m33: a.m31*b.m13 + a.m32*b.m23 + a.m33*b.m33 + a.m34*b.m43,
+			        m34: a.m31*b.m14 + a.m32*b.m24 + a.m33*b.m34 + a.m34*b.m44,
+
+			        m41: a.m41*b.m11 + a.m42*b.m21 + a.m43*b.m31 + a.m44*b.m41,
+			        m42: a.m41*b.m12 + a.m42*b.m22 + a.m43*b.m32 + a.m44*b.m42,
+			        m43: a.m41*b.m13 + a.m42*b.m23 + a.m43*b.m33 + a.m44*b.m43,
+			        m44: a.m41*b.m14 + a.m42*b.m24 + a.m43*b.m34 + a.m44*b.m44
+			    };
+			}
+
+			function createTranslateMatrix(x, y, z = 0) {
+			    return {
+			        m11: 1, m12: 0, m13: 0, m14: 0,
+			        m21: 0, m22: 1, m23: 0, m24: 0,
+			        m31: 0, m32: 0, m33: 1, m34: 0,
+			        m41: x, m42: y, m43: z, m44: 1
+			    };
+			}
+
+			function createScaleMatrix(x, y, z = 1) {
+			    return {
+			        m11: x, m12: 0, m13: 0, m14: 0,
+			        m21: 0, m22: y, m23: 0, m24: 0,
+			        m31: 0, m32: 0, m33: z, m34: 0,
+			        m41: 0, m42: 0, m43: 0, m44: 1
+			    };
+			}
+
+			function createRotateMatrix(angle) {
+			    const rad = degToRad(angle);
+			    const cos = Math.cos(rad);
+			    const sin = Math.sin(rad);
+
+			    return {
+			        m11: cos, m12: sin, m13: 0, m14: 0,
+			        m21: -sin, m22: cos, m23: 0, m24: 0,
+			        m31: 0, m32: 0, m33: 1, m34: 0,
+			        m41: 0, m42: 0, m43: 0, m44: 1
+			    };
+			}
+
+			function createSkewMatrix(x, y) {
+			    const tanX = Math.tan(degToRad(x));
+			    const tanY = Math.tan(degToRad(y));
+
+			    return {
+			        m11: 1, m12: tanY, m13: 0, m14: 0,
+			        m21: tanX, m22: 1, m23: 0, m24: 0,
+			        m31: 0, m32: 0, m33: 1, m34: 0,
+			        m41: 0, m42: 0, m43: 0, m44: 1
+			    };
+			}
+
+			function formatMatrix3d(matrix) {
+			    const values = [
+			        matrix.m11, matrix.m12, matrix.m13, matrix.m14,
+			        matrix.m21, matrix.m22, matrix.m23, matrix.m24,
+			        matrix.m31, matrix.m32, matrix.m33, matrix.m34,
+			        matrix.m41, matrix.m42, matrix.m43, matrix.m44
+			    ];
+
+			    return `matrix3d(${values.map(v => Number(v.toFixed(6))).join(', ')})`;
+			}
+
+			// 添加交互效果
+			document.querySelectorAll('.demo-box').forEach((box, index) => {
+			    box.addEventListener('click', function() {
+			        console.log(`🎯 点击了 ${this.textContent}`);
+			        this.style.transform += ' scale(1.1) rotate(10deg)';
+			        setTimeout(() => {
+			            this.style.transform = this.style.transform
+			                .replace(' scale(1.1)', '')
+			                .replace(' rotate(10deg)', '');
+			        }, 300);
+			    });
+			});
+
+			// 计算并显示真实的transform结果
+			window.addEventListener('load', () => {
+			    console.log('🎯 CSS Transform to Matrix3D Plugin Demo');
+			    console.log('═══════════════════════════════════════');
+
+			    // 计算复合变换
+			    const complexTransform = 'translate(20px, 30px) rotate(30deg) scale(1.2)';
+			    let complexMatrix = createIdentityMatrix();
+
+			    // 依次应用变换
+			    complexMatrix = multiplyMatrices(complexMatrix, createTranslateMatrix(20, 30));
+			    complexMatrix = multiplyMatrices(complexMatrix, createRotateMatrix(30));
+			    complexMatrix = multiplyMatrices(complexMatrix, createScaleMatrix(1.2, 1.2));
+
+			    const complexResult = formatMatrix3d(complexMatrix);
+			    document.getElementById('complex-result').textContent = `转换: ${complexResult}`;
+
+			    // 计算倾斜变换
+			    const skewMatrix = createSkewMatrix(15, 10);
+			    const skewResult = formatMatrix3d(skewMatrix);
+			    document.getElementById('skew-result').textContent = `转换: ${skewResult}`;
+
+			    // 计算悬停效果
+			    let hoverMatrix = createIdentityMatrix();
+			    hoverMatrix = multiplyMatrices(hoverMatrix, createRotateMatrix(180));
+			    hoverMatrix = multiplyMatrices(hoverMatrix, createScaleMatrix(1.1, 1.1));
+			    const hoverResult = formatMatrix3d(hoverMatrix);
+			    document.getElementById('hover-result').textContent = `转换: ${hoverResult}`;
+
+			    // 显示实际的transform值
+			    console.log('实际应用的transform值:');
+			    document.querySelectorAll('.demo-box').forEach((box, index) => {
+			        const computed = window.getComputedStyle(box);
+			        console.log(`${index + 1}. ${box.textContent}: ${computed.transform}`);
+			    });
+
+			    console.log('═══════════════════════════════════════');
+			    console.log('💡 点击各个demo box查看交互效果');
+			    console.log('💡 悬停在卡片上查看动画效果');
+			});
+		</script>
+	</body>
+</html>

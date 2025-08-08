@@ -1,0 +1,167 @@
+/* CSS Transform to Matrix3D Plugin - 测试样式 */
+
+/* 平移变换 (Translate) */
+.translate-example {
+	transform: translate(50px, 100px);
+}
+
+/* 旋转变换 (Rotate) */
+.rotate-example {
+	transform: rotate(45deg);
+}
+
+/* 缩放变换 (Scale) */
+.scale-example {
+	transform: scale(1.5, 2);
+}
+
+/* 复合变换 (Complex) */
+.complex-example {
+	transform: translate(20px, 30px) rotate(30deg) scale(1.2);
+}
+
+/* 倾斜变换 (Skew) */
+.skew-example {
+	transform: skewX(15deg) skewY(10deg);
+}
+
+/* 3D变换 (3D Transform) */
+.translate3d-example {
+	transform: translate3d(10px, 20px, 30px);
+}
+
+/* 多重3D变换 */
+.multiple-transforms {
+	transform: translateX(50px) rotateY(45deg) scaleZ(1.5);
+}
+
+/* 矩阵变换 */
+.matrix-example {
+	transform: matrix(1, 0, 0, 1, 30, 40);
+}
+
+/* 已经是matrix3d的不会被转换 */
+.already-matrix3d {
+	transform: matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 50, 100, 0, 1);
+}
+
+/* 悬停效果测试 */
+.hover-transform:hover .demo-box {
+	transform: rotate(180deg) scale(1.1);
+}
+
+/* 动画测试 */
+@keyframes matrix-animation {
+	0% {
+		transform: translate(0, 0) rotate(0deg) scale(1);
+	}
+	50% {
+		transform: translate(50px, 25px) rotate(180deg) scale(1.2);
+	}
+	100% {
+		transform: translate(100px, 50px) rotate(360deg) scale(1);
+	}
+}
+
+.animated-box {
+	animation: matrix-animation 3s ease-in-out infinite;
+}
+
+/* 响应式变换 */
+@media (min-width: 768px) {
+	.responsive-transform {
+		transform: translate(100px, 50px) rotate(90deg);
+	}
+}
+
+/* 各种单独的变换函数测试 */
+.translateX-test {
+	transform: translateX(50px);
+}
+
+.translateY-test {
+	transform: translateY(30px);
+}
+
+.translateZ-test {
+	transform: translateZ(20px);
+}
+
+.scaleX-test {
+	transform: scaleX(1.5);
+}
+
+.scaleY-test {
+	transform: scaleY(2);
+}
+
+.scaleZ-test {
+	transform: scaleZ(0.5);
+}
+
+.rotateX-test {
+	transform: rotateX(45deg);
+}
+
+.rotateY-test {
+	transform: rotateY(60deg);
+}
+
+.rotateZ-test {
+	transform: rotateZ(30deg);
+}
+
+.skewX-test {
+	transform: skewX(15deg);
+}
+
+.skewY-test {
+	transform: skewY(10deg);
+}
+
+/* 复杂的3D场景 */
+.complex-3d {
+	transform: perspective(1000px) rotateX(30deg) rotateY(45deg) translateZ(100px)
+		scale(1.2);
+}
+
+/* 组合变换测试 */
+.combo-1 {
+	transform: translate3d(10px, 20px, 30px) rotateX(45deg);
+}
+
+.combo-2 {
+	transform: scale3d(1.2, 1.5, 0.8) rotateY(30deg);
+}
+
+.combo-3 {
+	transform: skew(10deg, 5deg) translate(50px, 25px) rotate(15deg);
+}
+
+/* 嵌套变换 */
+.parent-transform {
+	transform: translate(50px, 50px) rotate(30deg);
+}
+
+.parent-transform .child-transform {
+	transform: scale(1.5) rotate(-15deg);
+}
+
+/* 伪元素变换 */
+.pseudo-transform::before {
+	content: '';
+	position: absolute;
+	width: 20px;
+	height: 20px;
+	background: red;
+	transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.pseudo-transform::after {
+	content: '';
+	position: absolute;
+	width: 30px;
+	height: 30px;
+	background: blue;
+	transform: scale(0.8) skew(10deg, 5deg);
+}
